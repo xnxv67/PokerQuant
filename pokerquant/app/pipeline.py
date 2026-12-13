@@ -28,6 +28,7 @@ from ..vision.capture import CapturedFrame, ScreenCapturer
 from ..vision.llm_client import VisionError, VisionLLM
 from ..vision.schema import TableState
 from ..vision.vision_parser import hero_position_from_state, villain_position_from_state
+from .hand_state import HandStateMachine
 from .model import HudSnapshot
 
 
@@ -107,6 +108,7 @@ class PokerPipeline:
         self.engine = engine or DecisionEngine()
         self.timing = TimingAnalyzer()
         self.tracker = TimingTracker()
+        self.hand_state = HandStateMachine()
 
     # ------------------------------------------------------------------
     def set_position(self, position: str | None) -> None:
@@ -141,6 +143,13 @@ class PokerPipeline:
             raise PipelineError(
                 f"Vision confidence too low ({state.confidence:.0%})"
             )
+
+        # The Vision street label is advisory.  A monotonic, board-derived
+        # street keeps ranges, texture, sizing and EV on the same page even
+        # when one frame is misread or a board card flickers.
+        hand = self.hand_state.observe(state)
+        if state.street != hand.label:
+            state = dataclasses.replace(state, street=hand.label)
 
         started = time.perf_counter()
         new_records = self.tracker.update(state)
@@ -218,6 +227,8 @@ class PokerPipeline:
             status=status,
             texture=texture,
             hero_position=hero_position,
+            hand_id=hand.hand_id,
+            hero_folded=hand.hero_folded,
         )
 
     # ------------------------------------------------------------------

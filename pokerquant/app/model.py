@@ -24,6 +24,8 @@ class HudSnapshot:
     created_at: float = field(default_factory=time.time)
     texture: BoardTexture | None = None
     hero_position: str | None = None
+    hand_id: int = 0
+    hero_folded: bool = False
 
     @property
     def board_texture(self) -> BoardTexture:
