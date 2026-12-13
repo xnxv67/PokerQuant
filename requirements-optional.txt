@@ -1,0 +1,5 @@
+# Optional: native hand evaluator (Cython/C++ extension).
+# Requires MSVC Build Tools on Windows, or a prebuilt wheel for your CPython.
+# Without it PokerQuant automatically uses pokerquant/engine/eval7_compat.py,
+# which is exact and vectorised (~4.5M seven-card evals/s) -- just slower.
+eval7>=0.1.10

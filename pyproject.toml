@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pokerquant"
+version = "1.0.0"
+description = "Poker HUD: Vision LLM table reader + Monte Carlo equity/EV engine + PyQt6 overlay"
+requires-python = ">=3.11"
+dependencies = [
+    "PyQt6>=6.6",
+    "mss>=9.0",
+    "numpy>=1.26",
+    "Pillow>=10.0",
+    "openai>=1.30",
+]
+
+[project.optional-dependencies]
+native = ["eval7>=0.1.10"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["pokerquant*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
